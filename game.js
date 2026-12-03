@@ -134,7 +134,9 @@
     }
     return false;
   }
-  const isRight = (guess, set) => matchesAny(guess, [set.answer, ...set.accept], true);
+  // reject: wrong answers that contain an accepted word ("howrah bridge" contains "howrah").
+  const isRight = (guess, set) => !matchesAny(guess, set.reject || [], true)
+    && matchesAny(guess, [set.answer, ...set.accept], true);
   // On the right track but too vague (the category, the city, the maker): one nudge per puzzle.
   // No containment here, so "mysore palace" is not a near miss for a garden near Mysore.
   const isNear = (guess, set) => matchesAny(guess, set.near || [], false);
