@@ -174,3 +174,5 @@ dialog li { margin: 5px 0; }
 .arc-date { color: var(--muted); font-size: 15px; }
 .arc-status { font-weight: 700; color: var(--crimson); }
 .arc-status.done { color: var(--t1); }
+.compare { margin: 12px 0 2px; font-weight: 600; line-height: 1.4; }
+.compare.muted { font-weight: 500; }

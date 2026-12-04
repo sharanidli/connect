@@ -87,6 +87,7 @@
       const q = ARCHIVE ? `&archive=${encodeURIComponent(ARCHIVE)}` : '';
       const r = await fetch(`${CONFIG.LOG_URL}?keys=1${q}`, { signal: ctl.signal });
       const j = await r.json();
+      if (j.dist) store.set('connect_dist', j.dist);   // how regular players score (numbers only)
       const cache = store.get('connect_keys', {}) || {};
       Object.assign(cache, j.keys || {});
       store.set('connect_keys', Object.fromEntries(Object.keys(cache).sort().slice(-90).map((d) => [d, cache[d]])));
@@ -449,7 +450,7 @@
     save();
     if (last) {
       const st = computeStats();
-      log('day_done', { score: state.score, ms_day: state.results.reduce((s, r) => s + r.ms, 0), streak: st.streak, days_played: st.played });
+      log('day_done', { score: state.score, ms_day: state.results.reduce((s, r) => s + r.ms, 0), streak: st.streak, days_played: st.played, band: compareBand(st) || '' });
     }
     const verdict = result === 0 ? 'Not this time' : result === 4 ? `With the options · +${points}` : `Got it on clue ${result} · +${points}`;
     screen_(
@@ -549,7 +550,33 @@
     for (const r of played) for (const x of r.results) if (x.result in dist) dist[x.result] += 1;
     const avg = played.length ? played.reduce((a, r) => a + r.score, 0) / played.length : null;
     const first = rec.findIndex((r) => r.score !== null);
-    return { played: played.length, avg, streak, best, dist, recent: first < 0 ? [] : rec.slice(Math.max(first, rec.length - 7)) };
+    const top = played.length ? Math.max(...played.map((r) => r.score)) : null;
+    return { played: played.length, avg, streak, best, top, dist, recent: first < 0 ? [] : rec.slice(Math.max(first, rec.length - 7)) };
+  }
+
+  // Where this player's average stands among regular players (5+ finished days), from the
+  // numbers the web app sends with the day keys. Only players at or above the median get a
+  // band (top 1, 5, 10, 25 per cent or top half); below it they see their best day instead.
+  function compareBand(s) {
+    const d = store.get('connect_dist', null);
+    if (!d || !d.cut || s.avg == null || s.played < (d.min_days || 5)) return null;
+    for (const b of [1, 5, 10, 25, 50]) if (d.cut[b] != null && s.avg >= d.cut[b] - 1e-9) return b;
+    return null;
+  }
+  function compareLine(s, per) {
+    const d = store.get('connect_dist', null);
+    const need = (d && d.min_days) || 5;
+    const r1 = (x) => String(Math.round(x * 10) / 10);
+    if (!s.played) return null;
+    if (s.played < need) {
+      const k = need - s.played;
+      return el('p', { class: 'compare muted small center', text: `Play ${k} more day${k === 1 ? '' : 's'} to see how you compare with regular players.` });
+    }
+    const b = compareBand(s);
+    if (b) {
+      return el('p', { class: 'compare center', text: `You're in the ${b === 50 ? 'top half' : `top ${b}%`} of regular players. You average ${r1(s.avg)}; regulars average ${r1(d.mean)}.` });
+    }
+    return s.top == null ? null : el('p', { class: 'compare muted small center', text: `Your best day so far: ${s.top}/${per}.` });
   }
 
   function statsView() {
@@ -562,6 +589,8 @@
       num(s.streak, 'Streak'),
       num(s.best, 'Best streak'),
     ])];
+    const cmp = compareLine(s, per);
+    if (cmp) kids.push(cmp);
     if (!s.played) {
       kids.push(el('p', { class: 'muted small center', text: "Finish a day's puzzles to start your stats." }));
     } else {
