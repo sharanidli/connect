@@ -574,7 +574,7 @@
     }
     const b = compareBand(s);
     if (b) {
-      return el('p', { class: 'compare center', text: `You're in the ${b === 50 ? 'top half' : `top ${b}%`} of regular players. You average ${r1(s.avg)}; regulars average ${r1(d.mean)}.` });
+      return el('p', { class: 'compare center', text: b === 50 ? "You're a top-half player." : `You're a top ${b}% player.` });
     }
     return s.top == null ? null : el('p', { class: 'compare muted small center', text: `Your best day so far: ${s.top}/${per}.` });
   }
