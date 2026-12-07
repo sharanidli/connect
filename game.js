@@ -123,20 +123,22 @@
     }
     return prev[b.length];
   }
-  function matchesAny(guess, list, contain) {
+  function matchesAny(guess, list, contain, fuzzy = true) {
     const g = norm(guess);
     if (!g) return false;
     for (const raw of list) {
       const a = norm(raw);
       if (!a) continue;
       if (g === a || g.replace(/ /g, '') === a.replace(/ /g, '')) return true;
-      if (a.length >= 5 && lev(g, a) <= (a.length >= 9 ? 2 : 1)) return true;
+      if (fuzzy && a.length >= 5 && lev(g, a) <= (a.length >= 9 ? 2 : 1)) return true;
       if (contain && a.length >= 6 && ` ${g} `.includes(` ${a} `)) return true;   // "kipling's jungle book"
     }
     return false;
   }
-  // reject: wrong answers that contain an accepted word ("howrah bridge" contains "howrah").
-  const isRight = (guess, set) => !matchesAny(guess, set.reject || [], true)
+  // reject: wrong answers that contain or sit close to an accepted word ("howrah bridge" contains
+  // "howrah"; "ins viraat" is within the spelling tolerance of "ins vikrant"). Matched exactly or by
+  // containment, never by spelling tolerance, so a reject item can't block the right answer.
+  const isRight = (guess, set) => !matchesAny(guess, set.reject || [], true, false)
     && matchesAny(guess, [set.answer, ...set.accept], true);
   // On the right track but too vague (the category, the city, the maker): one nudge per puzzle.
   // No containment here, so "mysore palace" is not a near miss for a garden near Mysore.
