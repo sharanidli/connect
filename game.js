@@ -123,6 +123,19 @@
     }
     return prev[b.length];
   }
+  // Sound-alike key for Indian spellings: shathabdhi = shatabdi, bethala = betala, fouji = fauji.
+  // Kept identical to pkey() in content/calendar/build_calendar.py.
+  const PKEY_SUBS = [['ph', 'f'], ['bh', 'b'], ['dh', 'd'], ['th', 't'], ['kh', 'k'], ['gh', 'g'], ['jh', 'j'],
+    ['sh', 's'], ['ck', 'k'], ['w', 'v'], ['v', 'b'], ['q', 'k'], ['z', 'j'], ['y', 'i'], ['ee', 'i'], ['oo', 'u'],
+    ['au', 'o'], ['ou', 'o']];
+  function pkey(a) {
+    let w = a;
+    for (const [x, y] of PKEY_SUBS) w = w.split(x).join(y);
+    return w.replace(/(.)\1+/g, '$1').replace(/h\b/g, '').replace(/([^aeiou ])a\b/g, '$1').replace(/ /g, '');
+  }
+  // Small words don't count: "tryst for destiny", "my experiments with the truth".
+  const STOP = new Set(['the', 'a', 'an', 'of', 'with', 'in', 'for', 'and', 'to', 'on', 'at', 'by', 'aur', 'ki', 'ka', 'ke']);
+  const skey = (a) => a.split(' ').filter((t) => !STOP.has(t)).join(' ');
   function matchesAny(guess, list, contain, fuzzy = true) {
     const g = norm(guess);
     if (!g) return false;
@@ -132,6 +145,12 @@
       if (g === a || g.replace(/ /g, '') === a.replace(/ /g, '')) return true;
       if (fuzzy && a.length >= 5 && lev(g, a) <= (a.length >= 9 ? 2 : 1)) return true;
       if (contain && a.length >= 6 && ` ${g} `.includes(` ${a} `)) return true;   // "kipling's jungle book"
+      if (fuzzy) {
+        const pa = pkey(a);
+        if (pa.length >= 4 && pkey(g) === pa) return true;
+        const sa = skey(a), sg = skey(g);
+        if (sa.length >= 5 && (sg === sa || (sa.length >= 9 && lev(sg, sa) <= 2))) return true;
+      }
     }
     return false;
   }
