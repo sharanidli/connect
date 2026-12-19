@@ -162,6 +162,9 @@
   // On the right track but too vague (the category, the city, the maker): one nudge per puzzle.
   // No containment here, so "mysore palace" is not a near miss for a garden near Mysore.
   const isNear = (guess, set) => matchesAny(guess, set.near || [], false);
+  // Since 2026-12-20 a set may group its near items with a one-line hint saying how the guess is
+  // close ("It's one particular kind of shell"). No group: the generic "be more specific".
+  const nearHint = (guess, set) => ((set.near_hints || []).find((h) => matchesAny(guess, h.items || [], false)) || {}).hint || null;
 
   // ---------- the day's puzzles ----------
   const DAYS = window.CONNECT_DAYS || [];
@@ -416,7 +419,7 @@
     log('guess', { guess: text.slice(0, 80), correct: right ? 1 : 0, ...(near ? { near: 1 } : {}), ms_clue: Math.round(performance.now() - tClue) });
     if (right) return finishSet(state.clue, CONFIG.POINTS[state.clue - 1]);
     if (near) {   // same clue, same points, one more try
-      renderSet('Close! Can you be more specific?', 'near');
+      renderSet(nearHint(text, set) || 'Close! Can you be more specific?', 'near');
       const inp = $('#guess'); if (inp) inp.focus();
       return;
     }
