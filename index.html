@@ -2,61 +2,42 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Connect: three clues, one answer</title>
-  <meta name="description" content="Two puzzles a day. Three clues, one answer. Get it on the first clue for full points.">
-  <meta property="og:title" content="Connect">
-  <meta property="og:description" content="Two puzzles a day. Three clues, one answer.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M14 46 32 14 50 46Z' fill='none' stroke='%23b0103a' stroke-width='5' stroke-linejoin='round'/%3E%3Ccircle cx='14' cy='46' r='8' fill='%23b0103a'/%3E%3Ccircle cx='32' cy='14' r='8' fill='%231d4f91'/%3E%3Ccircle cx='50' cy='46' r='8' fill='%23b0103a'/%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connect has moved</title>
+  <link rel="canonical" href="https://connect.mrsharan.com/">
+  <meta name="robots" content="noindex">
+  <meta property="og:title" content="Connect: three clues, one answer">
+  <meta property="og:description" content="Two new puzzles every day. Connect now lives at connect.mrsharan.com.">
+  <meta property="og:image" content="https://connect.mrsharan.com/og.png">
+  <meta property="og:url" content="https://connect.mrsharan.com/">
+  <meta name="twitter:card" content="summary_large_image">
+  <script>
+  /* Connect moved to connect.mrsharan.com (December 2026). This page forwards every old link
+   * there at once, keeping the link's ?archive=, ?preview and ?from= parts, and carries this
+   * browser's saved streak and stats in the #carry= fragment, which is never sent to a server.
+   * The new site uses them only if it has nothing saved yet (see carry.js there).
+   * ?back=<search> is the new site asking for them on a browser's first visit. */
+  (function () {
+    var NEW = 'https://connect.mrsharan.com/';
+    var search = location.search;
+    var m = /[?&]back=([^&]*)/.exec(search);
+    if (m) {
+      try { search = decodeURIComponent(m[1]); } catch (e) { search = ''; }
+      if (search && search.charAt(0) !== '?') search = '';
+    }
+    var data = {}, n = 0;
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf('connect_') === 0 && k !== 'connect_keys' && k !== 'connect_dist') { data[k] = localStorage.getItem(k); n++; }
+      }
+    } catch (e) { n = 0; }
+    location.replace(NEW + search + '#carry=' + (n ? encodeURIComponent(JSON.stringify(data)) : '0'));
+  })();
+  </script>
+  <style>body{font-family:system-ui,sans-serif;max-width:480px;margin:20vh auto;padding:0 20px;text-align:center;color:#1b1b1f}a{color:#b0103a;font-weight:700}</style>
 </head>
 <body>
-  <header class="top">
-    <div class="brand">
-      <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
-        <path d="M14 46 32 14 50 46Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
-        <circle cx="14" cy="46" r="7" class="dot-a"/><circle cx="32" cy="14" r="7" class="dot-b"/><circle cx="50" cy="46" r="7" class="dot-a"/>
-      </svg>
-      <span class="wordmark">Connect</span>
-    </div>
-    <div class="actions">
-      <button id="stats-btn" class="icon-btn" aria-label="Your stats">
-        <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.6" y="10" width="3.4" height="7.5" rx="1" fill="currentColor"/><rect x="8.3" y="3.5" width="3.4" height="14" rx="1" fill="currentColor"/><rect x="14" y="7" width="3.4" height="10.5" rx="1" fill="currentColor"/></svg>
-      </button>
-      <button id="help-btn" class="icon-btn" aria-label="How to play">?</button>
-    </div>
-  </header>
-
-  <main id="app" aria-live="polite"></main>
-
-  <dialog id="help">
-    <h2>How to play</h2>
-    <p>Each day brings <b>two puzzles</b>. In each one, <b>three clues point to the same thing</b>. Name it.</p>
-    <ol>
-      <li>Read clue 1 and type your guess. Spelling needn't be perfect.</li>
-      <li>Wrong guess? The next clue opens and you guess again. Not sure? Tap the next clue to open it.</li>
-      <li>Close but too vague? Once per puzzle you'll get a nudge to be more specific, with no points lost.</li>
-      <li>Fewer clues, more points: <b>15</b>, <b>10</b> or <b>5</b>.</li>
-      <li>Still stuck after clue 3? Pick from four choices for <b>2</b> points.</li>
-    </ol>
-    <p>New puzzles every day at midnight.</p>
-    <button class="btn primary" id="help-close">Got it</button>
-  </dialog>
-
-  <dialog id="stats" aria-labelledby="stats-title">
-    <h2 id="stats-title">Your stats</h2>
-    <div id="stats-body"></div>
-    <button class="btn primary" id="stats-close">Close</button>
-  </dialog>
-
-  <footer class="foot">
-    <p>Connect records anonymous play data (no names or contact details) to see how the puzzles play.</p>
-  </footer>
-
-  <script src="puzzles.js"></script>
-  <script src="game.js"></script>
+  <p>Connect has moved to <a href="https://connect.mrsharan.com/">connect.mrsharan.com</a>.</p>
 </body>
 </html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connect has moved</title>
+  <link rel="canonical" href="https://connect.mrsharan.com/">
+  <meta name="robots" content="noindex">
+  <meta property="og:title" content="Connect: three clues, one answer">
+  <meta property="og:description" content="Two new puzzles every day. Connect now lives at connect.mrsharan.com.">
+  <meta property="og:image" content="https://connect.mrsharan.com/og.png">
+  <meta property="og:url" content="https://connect.mrsharan.com/">
+  <meta name="twitter:card" content="summary_large_image">
+  <script>
+  /* Connect moved to connect.mrsharan.com (December 2026). This page forwards every old link
+   * there at once, keeping the link's ?archive=, ?preview and ?from= parts, and carries this
+   * browser's saved streak and stats in the #carry= fragment, which is never sent to a server.
+   * The new site uses them only if it has nothing saved yet (see carry.js there).
+   * ?back=<search> is the new site asking for them on a browser's first visit. */
+  (function () {
+    var NEW = 'https://connect.mrsharan.com/';
+    var search = location.search;
+    var m = /[?&]back=([^&]*)/.exec(search);
+    if (m) {
+      try { search = decodeURIComponent(m[1]); } catch (e) { search = ''; }
+      if (search && search.charAt(0) !== '?') search = '';
+    }
+    var data = {}, n = 0;
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf('connect_') === 0 && k !== 'connect_keys' && k !== 'connect_dist') { data[k] = localStorage.getItem(k); n++; }
+      }
+    } catch (e) { n = 0; }
+    location.replace(NEW + search + '#carry=' + (n ? encodeURIComponent(JSON.stringify(data)) : '0'));
+  })();
+  </script>
+  <style>body{font-family:system-ui,sans-serif;max-width:480px;margin:20vh auto;padding:0 20px;text-align:center;color:#1b1b1f}a{color:#b0103a;font-weight:700}</style>
+</head>
+<body>
+  <p>Connect has moved to <a href="https://connect.mrsharan.com/">connect.mrsharan.com</a>.</p>
+</body>
+</html>
